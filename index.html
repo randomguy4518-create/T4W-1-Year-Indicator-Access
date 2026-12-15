@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T4W 1 Yr Indicator Access</title>
-<meta name="description" content="One year of access to the T4W Dot-to-Dot Level Strategy Indicator.">
-<meta property="og:title" content="T4W 1 Yr Indicator Access">
-<meta property="og:description" content="One year of access to the Dot-to-Dot Level Strategy Indicator.">
+<title>T4W Indicator Access</title>
+<meta name="description" content="Get access to the T4W Dot-to-Dot Level Strategy Indicator.">
+<meta property="og:title" content="T4W Indicator Access">
+<meta property="og:description" content="Get access to the Dot-to-Dot Level Strategy Indicator.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d3b3e'/><path d='M6 22l7-8 5 5 8-10' fill='none' stroke='%23ff8a1f' stroke-width='3'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,15 +29,13 @@ li b{color:var(--ink);font-weight:600}
 .buy{text-align:center;position:sticky;top:24px}
 .buy h2{font-size:25px;margin:0}
 .price{font-size:54px;font-weight:700;margin-top:12px;font-variant-numeric:tabular-nums}
-.was{color:var(--soft);font-size:18px;min-height:28px}
+.was{display:inline-block;margin-top:12px;padding:6px 16px;border-radius:99px;background:#e6f5ee;color:#0b6447;font-weight:600}
 .coupon{display:block;width:100%;margin-top:14px;padding:20px 24px;border:2px dashed var(--hot);border-radius:14px;background:var(--tint);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s}
 .coupon:hover{background:#ffe6d0}
 .coupon span{display:block}
 .name{font-size:21px;font-weight:700;color:var(--hot)}
 .seats{margin-top:8px;font-weight:600}
 .act{margin-top:6px;font-size:15px;color:var(--soft)}
-.coupon[aria-pressed=true]{background:#e6f5ee;border:2px solid #12805c}
-.coupon[aria-pressed=true] .name{color:#0b6447}
 .pay{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:18px;border-radius:12px;background:var(--hot);color:#fff;font-weight:600;font-size:18px;text-decoration:none}
 .pay:hover{background:#b93a08}
 .pay.wait{opacity:.55;pointer-events:none}
@@ -72,15 +70,15 @@ footer{max-width:1060px;margin:auto;padding:0 16px 40px;font-size:14px;color:var
   </section>
 
   <section class="buy">
-    <h2>T4W 1 Yr Indicator Access</h2>
     <div aria-live="polite">
+      <h2 id="plan">T4W 3 Month Indicator Access</h2>
       <div class="price" id="price">₹9,999</div>
-      <div class="was" id="was"></div>
+      <div class="was" id="was" hidden>Coupon applied: ₹5,000 off</div>
     </div>
-    <button class="coupon" id="coupon" type="button" aria-pressed="false" hidden>
+    <button class="coupon" id="coupon" type="button" hidden>
       <span class="name">T4W 1 yr Indicator Access</span>
       <span class="seats" id="seats"></span>
-      <span class="act" id="act">Click to apply ₹5,000 off</span>
+      <span class="act">Click to apply ₹5,000 off</span>
     </button>
     <a class="pay wait" id="pay" href="https://rzp.io/rzp/fnnxIjKX">Pay ₹9,999</a>
     <small>Payment is completed securely on Razorpay.</small>
@@ -88,13 +86,14 @@ footer{max-width:1060px;margin:auto;padding:0 16px 40px;font-size:14px;color:var
 </main>
 <footer>Trading involves risk. This indicator is an analysis tool, not investment advice, and does not guarantee profits.</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script>
 {
 // The coupon switch and seat count live in this Google Sheet.
 const SHEET = "1V1u1zHa2D_KIaEyGE3MJRP1XO_3k4vzJ2tjROSWPmrk";
 // These must match what each Razorpay page really charges.
-const FULL  = {text: "₹9,999", url: "https://rzp.io/rzp/fnnxIjKX"};
-const OFFER = {text: "₹4,999", url: "https://markbrains786.github.io/1-Year-Access/"};
+const FULL  = {plan: "T4W 3 Month Indicator Access", text: "₹9,999", url: "https://rzp.io/rzp/fnnxIjKX"};
+const OFFER = {plan: "T4W 1 Yr Indicator Access", text: "₹4,999", url: "https://markbrains786.github.io/1-Year-Access/"};
 
 const $ = id => document.getElementById(id);
 let on = false, seats = 0, applied = false;
@@ -102,12 +101,11 @@ let on = false, seats = 0, applied = false;
 function draw() {
   if (!on) applied = false;
   const p = applied ? OFFER : FULL;
+  $("plan").textContent = p.plan;
   $("price").textContent = p.text;
-  $("was").innerHTML = applied ? "<s>₹9,999</s> You save ₹5,000" : "";
-  $("coupon").hidden = !on;
-  $("coupon").setAttribute("aria-pressed", applied);
+  $("was").hidden = !applied;
+  $("coupon").hidden = !on || applied;
   $("seats").textContent = seats === 1 ? "Only 1 seat left" : `Only ${seats} seats left`;
-  $("act").textContent = applied ? "Coupon applied. Click to remove" : "Click to apply ₹5,000 off";
   $("pay").textContent = "Pay " + p.text;
   $("pay").href = p.url;
 }
@@ -130,7 +128,20 @@ async function load() {
   draw();
 }
 
-$("coupon").onclick = () => { applied = !applied; draw(); };
+// Party poppers from both bottom corners, plus a burst in the middle.
+function party() {
+  if (typeof confetti !== "function") return; // The coupon still works if the library is blocked.
+  const o = {disableForReducedMotion: true, colors: ["#ff8a1f", "#d9480f", "#12805c", "#ffd43b", "#1c7ed6"]};
+  const pop = () => {
+    confetti({...o, particleCount: 80, angle: 60, spread: 60, startVelocity: 60, origin: {x: 0, y: .95}});
+    confetti({...o, particleCount: 80, angle: 120, spread: 60, startVelocity: 60, origin: {x: 1, y: .95}});
+  };
+  confetti({...o, particleCount: 90, spread: 100, origin: {y: .45}});
+  pop();
+  setTimeout(pop, 450);
+}
+
+$("coupon").onclick = () => { applied = true; draw(); $("pay").focus({preventScroll: true}); party(); };
 load();
 setInterval(load, 60000);
 }
